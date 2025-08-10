@@ -1,0 +1,38 @@
+<% layout("./layouts/boilerplate.ejs") %> 
+<body>
+   <div class="max-w-screen-xl mx-auto px-4">
+  <h1 class="text-[25px] font-bold mb-4">ALL LISTINGS</h1>
+  <form method="GET" action="/listings/new" class="mb-4">
+    <button class="px-4 py-2 bg-blue-600 text-white rounded">Create New</button> 
+  </form>
+
+  <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+    <% for(let listing of allListings){ %>
+      <div class="w-full rounded-lg overflow-hidden shadow-md transition-transform duration-300 hover:scale-105">
+        <a href="/listings/<%= listing._id %>" class="block group">
+          <div class="relative">
+            <img src="<%= listing.image %>" class="rounded-t-lg w-full h-[260px] object-cover" alt="...">
+            <div class="absolute inset-0 bg-white opacity-0 group-hover:opacity-20 transition duration-300"></div>
+          </div>
+          <div class="bg-white group-hover:bg-opacity-90 p-4 rounded-b-lg transition duration-300">
+            <p class="font-semibold text-gray-800">
+              <%= listing.title %>
+            </p>
+            <p class="text-gray-700">
+              <% if (listing.price) { %>
+                &#8377 <%= listing.price.toLocaleString("en-IN") %>
+              <% } else { %>
+                Price not available
+              <% } %>
+            </p>
+          </div>
+        </a>
+      </div>
+    <% } %>
+  </div>
+</div>
+</body>
+
+
+
+

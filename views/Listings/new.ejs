@@ -1,0 +1,170 @@
+<% layout("./layouts/boilerplate.ejs") %> 
+<body>
+<!-- New Listing Page -->
+  <div class="max-w-xl mx-auto p-6 w-full">
+    <h1 class="text-2xl font-semibold mb-6">Create a New Listing</h1>
+
+    <form id="listing-form" method="POST" action="/listings" class="space-y-4 needs-validation" novalidate>
+
+      <!-- Title -->
+      <div>
+        <label for="listing[tiile]" class="block mb-1 font-medium">Title</label>
+        <input type="text" id="new-title" name="listing[title]"  placeholder="Enter a catchy title"
+        class="w-full border border-gray-300 rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-blue-400" />
+        <p class="text-sm text-red-600 mt-1 hidden" id="title-error"></p>
+      </div>
+
+      <!-- Image -->
+      <div>
+        <label for="listing[image]" class="block mb-1 font-medium">Image URL</label>
+        <input type="url" id="new-image" name="listing[image]" placeholder="Enter image URL/Link"
+          class="w-full border border-gray-300 rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-blue-400" />
+        <p class="text-sm text-red-600 mt-1 hidden " id="image-error">Please enter a valid URL.</p>
+      </div>
+
+      <!-- Description -->
+      <div>
+        <label for="listing[description]" class="block mb-1 font-medium">Description</label>
+        <textarea id="new-description" name="listing[description]"  placeholder="Enter Description" rows="3"
+          class="w-full border border-gray-300 rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-blue-400"></textarea>
+        <p class="text-sm text-red-600 mt-1 hidden "id="description-error">Description is required.</p>
+      </div>
+
+      <!-- Price and Country in a row -->
+      <div class="flex flex-col sm:flex-row gap-4">
+        <div class="flex-1">
+          <label for="listing[price]" class="block mb-1 font-medium">Price</label>
+          <input type="number" id="new-price" name="listing[price]" required placeholder="Enter Price"
+            class="w-full border border-gray-300 rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-blue-400" />
+            <p  id="price-emptyerror"class="text-sm text-red-600 mt-1 hidden ">Price is required</p>
+           <p id="price-negativeerror" class="text-red-500 text-sm mt-1 hidden">Price cannot be negative</p>
+  
+        </div>
+        <!-- Country -->
+        <div class="flex-1">
+          <label for="listing[country]" class="block mb-1 font-medium">Country</label>
+          <input type="text" id="new-country" name="listing[country]"  placeholder="Enter Country"
+            class="w-full border border-gray-300 rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-blue-400" />
+          <p class="text-sm text-red-600 mt-1 hidden" id="country-error">Country is required.</p>
+        </div>
+      </div>
+
+      <!-- Location -->
+      <div>
+        <label for="listing[location]" class="block mb-1 font-medium">Location</label>
+        <input type="text" id="new-location" name="listing[location]"  placeholder="Enter Location"
+          class="w-full border border-gray-300 rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-blue-400" />
+        <p class="text-sm text-red-600 mt-1 hidden "id="location-error">Location is required.</p>
+      </div>
+
+      <!-- Submit -->
+      <button type="submit"
+        class="bg-red-600 text-white px-6 py-2 rounded-md hover:bg-red-800">
+        Add
+      </button>
+    </form>
+  </div>
+
+  <script>
+   function isValidURL(url) {
+    try {
+      new URL(url);
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+   document.addEventListener("DOMContentLoaded", () => {
+  const form = document.getElementById("listing-form");
+
+  form.addEventListener("submit", (e) => {
+    e.preventDefault(); // prevent default form submission
+
+    let isValid = true;
+
+    // ===== Text Field Validations =====
+    const fields = [
+      {
+        input: document.getElementById("new-title"),
+        error: document.getElementById("title-error"),
+        message: "Title cannot be empty"
+      },
+      {
+        input: document.getElementById("new-location"),
+        error: document.getElementById("location-error"),
+        message: "Location is required."
+      },
+      {
+        input: document.getElementById("new-country"),
+        error: document.getElementById("country-error"),
+        message: "Country is required."
+      },
+      {
+        input: document.getElementById("new-description"),
+        error: document.getElementById("description-error"),
+        message: "Description is required."
+      }
+    ];
+
+    fields.forEach(({ input, error, message }) => {
+      const value = input.value.trim();
+      if (value === "") {
+        error.textContent = message;
+        error.classList.remove("hidden");
+        input.classList.add("border-red-500", "ring-2", "ring-red-300");
+        isValid = false;
+      } else {
+        error.classList.add("hidden");
+        input.classList.remove("border-red-500", "ring-2", "ring-red-300");
+      }
+    });
+
+    // ===== Image URL Validation =====
+    const imageInput = document.getElementById("new-image");
+    const imageError = document.getElementById("image-error");
+    const imageValue = imageInput.value.trim();
+
+    
+    if (imageValue !== "" && !isValidURL(imageValue)) {
+      imageError.textContent = "Please enter a valid URL.";
+      imageError.classList.remove("hidden");
+      imageInput.classList.add("border-red-500", "ring-2", "ring-red-300");
+      isValid = false;
+    } else {
+      imageError.classList.add("hidden");
+      imageInput.classList.remove("border-red-500", "ring-2", "ring-red-300");
+    }
+
+    // ===== Price Validation =====
+    const priceInput = document.getElementById("new-price");
+    const priceValueRaw = priceInput.value.trim();
+    const priceValue = parseFloat(priceValueRaw);
+    const priceEmptyError = document.getElementById("price-emptyerror");
+    const priceNegativeError = document.getElementById("price-negativeerror");
+
+    // Reset errors
+    priceEmptyError.classList.add("hidden");
+    priceNegativeError.classList.add("hidden");
+    priceInput.classList.remove("border-red-500", "ring-2", "ring-red-300");
+
+    if (priceValueRaw === "") {
+      priceEmptyError.classList.remove("hidden");
+      priceInput.classList.add("border-red-500", "ring-2", "ring-red-300");
+      isValid = false;
+    } else if (priceValue < 0 || isNaN(priceValue)) {
+      priceNegativeError.classList.remove("hidden");
+      priceInput.classList.add("border-red-500", "ring-2", "ring-red-300");
+      isValid = false;
+    }
+
+    // ===== Final Submission =====
+    if (isValid) {
+      form.submit();
+    }
+  });
+});
+  </script>
+
+
+</body>
+</html>
